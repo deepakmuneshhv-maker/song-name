@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song From The Middle</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#b3122e;--card:#fff;--ink:#22080e;--muted:#6d4a52;--line:#ecd6da;--acc:#f5b70a;--red:#b3122e;--ok:#1a7a38}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:14px max(4vw,12px) 48px}
+header{color:#fff;padding:6px 0 10px}header h1{font-size:clamp(28px,6vw,40px)}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;background:var(--bg);padding:8px 0}
+.tab{flex:1;min-height:44px;border:2px solid #fff;background:transparent;color:#fff;border-radius:12px;font:600 16px Mukta}
+.tab[aria-pressed=true]{background:#fff;color:var(--red)}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 8px 0 rgba(0,0,0,.18);margin-top:12px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.team input{width:100%;border:0;font:600 16px Mukta;text-align:center;background:transparent}
+.team .big{font-size:36px;color:var(--red)}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+button{font:600 15px Mukta;cursor:pointer}
+.pill{min-height:46px;min-width:46px;border:0;border-radius:10px;background:var(--line);color:var(--ink);padding:0 12px}
+.pill:disabled,.play:disabled{opacity:.45}
+.play{width:100%;min-height:84px;border:0;border-radius:18px;background:var(--acc);color:#22080e;font:800 26px "Baloo 2";margin-top:12px}
+.pause{background:var(--ink);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.timer{font:800 42px "Baloo 2";text-align:center;color:var(--red);min-height:48px}
+.note{font-size:14px;color:var(--muted);text-align:center;margin:4px 0 0}
+.vidbox{display:flex;justify-content:center;margin-top:10px}
+#yt{width:200px;height:200px;border-radius:12px;overflow:hidden;background:#000}
+.ans{border-top:2px dashed var(--line);margin-top:12px;padding-top:12px}.ans .big{font-size:26px}
+.badge{font-size:13px;font-weight:600;border-radius:99px;padding:1px 10px;background:var(--line);color:var(--muted)}.badge.done{background:var(--ok);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{min-height:36px;border:2px solid var(--line);background:#fff;border-radius:99px;padding:0 12px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.song{border-top:1px solid var(--line);padding:12px 0}
+input[type=text],textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;font:16px Mukta;padding:6px 10px}
+.small{font-size:14px;color:var(--muted)}.hide{display:none!important}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Song from the middle</h1><div class="small" style="color:#fff">10 seconds from the charanam. Sing the opening line to score.</div></header>
+<div class="bar"><button class="tab" id="tPlay" aria-pressed="true">Play</button><button class="tab" id="tSetup" aria-pressed="false">Set up songs</button></div>
+
+<section id="play">
+<div class="card"><div class="teams" id="teams"></div></div>
+<div class="card">
+<div class="small" id="pNum"></div>
+<h2 id="pTitle" style="font-size:44px">Song 1</h2>
+<div><span class="small" id="pLang"></span> <span class="badge" id="pBadge"></span></div>
+<button class="play" id="pPlay">▶ Play 10 seconds</button>
+<div class="grid2"><button class="pill pause" id="pause" disabled>❚❚ Pause</button><button class="pill" id="cont" disabled>Continue 10 s</button></div>
+<div class="timer" id="timer"></div>
+<p class="note" id="pNote"></p>
+<div class="vidbox"><div id="yt"></div></div>
+<div class="grid2"><button class="pill" id="rev">Reveal answer</button><button class="pill" id="done">Mark as played</button></div>
+<div class="ans hide" id="ans"></div>
+<div class="grid2"><button class="pill" id="prev">Previous</button><button class="pill" id="next">Next unplayed</button></div>
+<div class="grid2"><button class="pill" id="shuf">Shuffle order</button><button class="pill" id="reset">New game</button></div>
+<div class="hide" id="resetDlg" style="margin-top:8px"><p style="margin:0 0 6px">Clear scores and played marks? Set-ups stay.</p><div class="row"><button class="pill" id="resetYes">Yes</button><button class="pill" id="resetNo">Cancel</button></div></div>
+</div>
+</section>
+
+<section id="setup" class="hide">
+<div class="card">
+<h2 style="font-size:24px">Bring over your times</h2>
+<p class="small">In the Claude version of this page, go to Set up songs and tap <b>Copy backup</b>. Paste it here and tap Restore.</p>
+<textarea id="bk" placeholder="Paste backup here"></textarea>
+<div class="row" style="justify-content:flex-start;margin-top:6px"><button class="pill" id="load">Restore</button><button class="pill" id="copy">Copy backup</button></div>
+<div class="small" id="bkMsg"></div>
+</div>
+<div class="card"><h2 style="font-size:24px">Songs</h2><p class="small">Pick a version and type the charanam time, such as 2:05. Everything saves on this phone.</p><div id="list"></div></div>
+</section>
+</div>
+
+<script>
+{
+const SONGS=[
+["Ee Sanje Yakagide","Geleya","Kannada","Mano Murthy"],
+["Naguva Nayana","Pallavi Anupallavi","Kannada","Ilaiyaraaja"],
+["Kanasalu Neene","Bayalu Daari","Kannada","Rajan–Nagendra"],
+["Ninna Nodalentho","Mussanje Maatu","Kannada","V. Sridhar"],
+["Paravashanadenu","Paramathma","Kannada","V. Harikrishna"],
+["Bombe Helutaite","Raajakumara","Kannada","V. Harikrishna"],
+["Belageddu","Kirik Party","Kannada","B. Ajaneesh Loknath"],
+["Singara Siriye","Kantara","Kannada","B. Ajaneesh Loknath"],
+["Ilaya Nila","Payanangal Mudivathillai","Tamil","Ilaiyaraaja"],
+["Kaadhal Rojave","Roja","Tamil","A. R. Rahman"],
+["Uyire Uyire","Bombay","Tamil","A. R. Rahman"],
+["Ennavale Adi Ennavale","Kadhalan","Tamil","A. R. Rahman"],
+["Snehithane","Alaipayuthey","Tamil","A. R. Rahman"],
+["Munbe Vaa","Sillunu Oru Kaadhal","Tamil","A. R. Rahman"],
+["Nenjukkul Peidhidum","Vaaranam Aayiram","Tamil","Harris Jayaraj"],
+["Appadi Podu","Ghilli","Tamil","Vidyasagar"],
+["Cheppave Chirugali","Okkadu","Telugu","Mani Sharma"],
+["O Priya Priya","Geethanjali","Telugu","Ilaiyaraaja"],
+["Inkem Inkem Inkem Kaavaale","Geetha Govindam","Telugu","Gopi Sundar"],
+["Samajavaragamana","Ala Vaikunthapurramuloo","Telugu","Thaman S"],
+["Srivalli","Pushpa","Telugu","Devi Sri Prasad"],
+["Dheevara","Baahubali: The Beginning","Telugu","M. M. Keeravani"],
+["Appudo Ippudo","Bommarillu","Telugu","Devi Sri Prasad"],
+["Pehla Nasha","Jo Jeeta Wohi Sikandar","Hindi","Jatin–Lalit"],
+["Tujhe Dekha To","Dilwale Dulhania Le Jayenge","Hindi","Jatin–Lalit"],
+["Kal Ho Naa Ho","Kal Ho Naa Ho","Hindi","Shankar–Ehsaan–Loy"],
+["Tujh Mein Rab Dikhta Hai","Rab Ne Bana Di Jodi","Hindi","Salim–Sulaiman"],
+["Tum Se Hi","Jab We Met","Hindi","Pritam"],
+["Tum Hi Ho","Aashiqui 2","Hindi","Mithoon"],
+["Konji Konji Alaigal Oda","Veera","Tamil","Ilaiyaraaja"]
+].map((s,i)=>({id:i,song:s[0],film:s[1],lang:s[2],comp:s[3]}));
+const OPTS=[
+[["Unplugged · Suraj KM","8KpDqAcyo6M"],["Sung cover · Anagha","IM6cA6vA8i8"]],
+[["Unplugged · Natasha Pillai","s9On1S8EH0M"],["Unplugged · Saregama","QyX8DGRBp3Q"]],
+[["Stage · Vani Jairam & Vijay Prakash","m41ktuZuWu4"]],
+[["Original song (no cover found)","6mnpoERBkYg"]],
+[["Sung cover","cPIjbkdxSgU"],["Sung cover 2","Pqz3DI_93Dc"]],
+[["Sung · Vidisha Vishwas","_KIyJyY-nxo"],["Sung · Laksh","8Ji9cMq_RDI"],["Sung · Jyothi Prakash","5nQrrooDJ8M"]],
+[["Sung · Niharika Rao","ZbYVohs1Kgs"],["Unplugged ukulele · Vishnu Vimal","h1O17-IGPYg"]],
+[["Sung duet · Ganesh & Vidya","GPaHidBaN1s"],["Sung · Shalmalee","gb6vuEE6CUM"]],
+[["Stage · SPB live","ls3rnnUl-hc"],["Stage · SPB Charan","gyZgWXQmIN4"]],
+[["Unplugged · Dhansi","CZ1GmwfN0wg"],["Live · Thanura Madugeeth","E5DhQPwMY14"]],
+[["Unplugged · Trayi","yCZdPQzTcH0"],["Sung cover","3pCV4bL4tL0"]],
+[["Sung · Amal Ghosh","Ak296VDZ1Bg"],["Sung cover","2Un1TgFbxNE"]],
+[["Sung · Masala Coffee","w9GhnYXRGjo"],["Sung · Aparna Shibu","uNkBBSJaikM"]],
+[["Unplugged · Shakthisree Gopalan","l6J86yKndrI"],["Live · Naresh Iyer","o7e5tx9Xm6M"],["Unplugged · Shreya Ghoshal","-L5gvUVG6gY"]],
+[["Sung · Hrithik Jayakish","57rNY1s68k0"],["Sung cover","p9C3Jdr7PQY"]],
+[["Stage · Usha Uthup","5zEaTXO9my0"],["Stage · Praniti","udYWDBbbzk0"]],
+[["Original song (no cover found)","M34DMAUWiXY"]],
+[["Your chosen video","MlsxeGyf2v4"]],
+[["Live · Sid Sriram","oHLgppEdXMQ"],["Live · Sid Sriram, South Stage","pIIHaH-Tw6o"]],
+[["Sung · Merakee","rhBDplDIiLE"],["Sung · Naveen Banala","ix3VkvY9Qik"]],
+[["Live · Sid Sriram, Pushpa pre-release","WAQrWlPVbHk"],["Live · Sid Sriram","BANH_NDupS4"]],
+[["Live · Ramya Behara (original singer)","-UAW4w39ORk"],["Original song","6jpcUd5A5Jw"]],
+[["Live · Siddharth, Maha Samudram event","_DRTNkGJ3dA"],["Live · Siddharth","Mq3FjpQR6sA"],["Sung cover · Prasad Gaddam","xijn5dzz4Ag"]],
+[["Unplugged · Sandeep Nair","HaGdFcUGPbw"],["Unplugged · JO-G","3XQTxwWB3so"],["Sung · Shivani Joshi","j6hE7H8GgN4"]],
+[["Unplugged · Aayush Jain","QpU5CG-yqjY"],["Stage · Kumar Sanu & Alka Yagnik","TopgRkAtS3A"],["Sung · Anil Kumar Kamath","dUlYC2Ni4Qo"]],
+[["Unplugged · Sonu Nigam","jmyCwH5RrU0"],["Unplugged · Shreejata Upadhyay","-ktuObUUdCE"],["MTV Unplugged · live","gOyHHBK4HL0"]],
+[["Unplugged · Akbar Khan","Vzr3PacfVf4"],["Unplugged · Karan Nawani","qVdtC_I7utU"]],
+[["Live · Mohit Chauhan","wTkNypVR8oM"],["Unplugged · Sarthak Sachdeva","nWxz9BdtTPs"],["MTV Unplugged","JmYhBoOocbo"]],
+[["MTV Unplugged · Arijit Singh","G04q4wuUips"],["Live · Arijit Singh","6yyCg9tvlV4"],["Unplugged · Yash Tiwari","67hE6NeQWAc"]],
+[["Sung cover · raw","Er6EZ54tS0Y"],["Sung cover · VTR","c5OGciOevCU"],["Sung cover","tz-2RZsK4BU"]]
+];
+const CLIP=10,KEY="sftm-hosted";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const vid=u=>{const m=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null};
+const secs=t=>{t=String(t||"").trim();if(!t)return null;if(/^\d+$/.test(t))return +t;const m=t.match(/^(\d+):(\d{1,2})$/);return m?(+m[1])*60+(+m[2]):null};
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const fresh=()=>({clips:{17:{link:"https://www.youtube.com/watch?v=MlsxeGyf2v4",start:""}},teams:[{n:"Team A",s:0},{n:"Team B",s:0}],played:[],order:SONGS.map(s=>s.id),pos:0});
+let st=fresh();try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const ready=id=>{const c=st.clips[id]||{};return vid(c.link)&&secs(c.start)!=null};
+
+/* YouTube player */
+let yt=null,ytReady=false,offset=0,tick=null,loadedId=null;
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player("yt",{width:200,height:200,playerVars:{playsinline:1,controls:0,rel:0,modestbranding:1},
+ events:{onReady:()=>{ytReady=true;drawPlay()},onError:e=>{stopT();$("pNote").textContent="This video won't play outside YouTube. Pick another version in Set up songs.";drawPlay()}}})};
+const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.onerror=()=>{$("pNote").textContent="Couldn't load YouTube. Check the internet connection."};document.head.appendChild(sc);
+const stopT=()=>{clearInterval(tick);tick=null};
+const isPlaying=()=>{try{return yt.getPlayerState()===1}catch(e){return false}};
+const pauseNow=()=>{stopT();try{yt.pauseVideo()}catch(e){}$("timer").textContent="Paused";drawPlay()};
+const run=()=>{stopT();let n=CLIP;$("timer").textContent=n;tick=setInterval(()=>{n--;if(n>0)$("timer").textContent=n;else pauseNow()},1000)};
+const playFrom=()=>{const s=cur(),c=st.clips[s.id]||{},v=vid(c.link),start=secs(c.start);if(!ytReady||!v||start==null)return;
+ const from=start+offset;offset+=CLIP;
+ if(loadedId!==v){yt.loadVideoById({videoId:v,startSeconds:from});loadedId=v}else{yt.seekTo(from,true);yt.playVideo()}
+ run();drawPlay()};
+
+/* teams */
+const drawTeams=()=>{$("teams").innerHTML=st.teams.map((t,i)=>`<div class="team"><input type="text" data-tn="${i}" value="${esc(t.n)}" aria-label="Team name"><div class="big">${t.s}</div><div class="row"><button class="pill" data-add="${i}" data-v="10">+10</button><button class="pill" data-add="${i}" data-v="5">+5</button><button class="pill" data-add="${i}" data-v="-5">−5</button></div></div>`).join("")};
+$("teams").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;st.teams[b.dataset.add].s+=+b.dataset.v;save();drawTeams()});
+$("teams").addEventListener("change",e=>{const i=e.target.dataset.tn;if(i!=null){st.teams[i].n=e.target.value.slice(0,24);save()}});
+
+/* play screen */
+let shown=false;
+const cur=()=>SONGS[st.order[st.pos]];
+const isPlayed=id=>st.played.includes(id);
+function drawPlay(){const s=cur(),ok=ready(s.id),start=secs((st.clips[s.id]||{}).start);
+ $("pNum").textContent=`Song ${st.pos+1} of ${SONGS.length} · ${st.played.length} played`;$("pTitle").textContent=`Song ${st.pos+1}`;$("pLang").textContent=s.lang;
+ const b=$("pBadge");b.textContent=isPlayed(s.id)?"Played":"Not played";b.className="badge"+(isPlayed(s.id)?" done":"");
+ $("pPlay").disabled=!ok||!ytReady;$("pause").disabled=!tick;$("cont").disabled=!ok||!ytReady||offset===0||!!tick;
+ $("cont").textContent=offset?`Continue from ${fmt(start+offset)}`:"Continue 10 s";
+ if(!ok)$("pNote").textContent="Set this song up in Set up songs.";else if(!ytReady)$("pNote").textContent="Loading YouTube…";
+ $("ans").innerHTML=`<div class="big">${esc(s.song)}</div><div>${esc(s.film)} · ${esc(s.comp)}</div>`;$("ans").classList.toggle("hide",!shown);
+ $("rev").textContent=shown?"Hide answer":"Reveal answer";$("done").textContent=isPlayed(s.id)?"Mark as not played":"Mark as played"}
+$("pPlay").onclick=()=>{offset=0;$("pNote").textContent="";playFrom()};
+$("cont").onclick=()=>{if(offset)playFrom()};
+$("pause").onclick=pauseNow;
+const go=d=>{pauseNow();offset=0;st.pos=(st.pos+d+SONGS.length)%SONGS.length;shown=false;$("timer").textContent="";save();drawPlay()};
+$("prev").onclick=()=>go(-1);
+$("next").onclick=()=>{for(let k=1;k<=SONGS.length;k++){if(!isPlayed(st.order[(st.pos+k)%SONGS.length])){go(k);return}}$("pNote").textContent="Every song has been played."};
+$("rev").onclick=()=>{shown=!shown;if(shown&&!isPlayed(cur().id)){st.played.push(cur().id);save()}drawPlay()};
+$("done").onclick=()=>{const id=cur().id;st.played=isPlayed(id)?st.played.filter(x=>x!==id):st.played.concat(id);save();drawPlay()};
+$("shuf").onclick=()=>{const a=SONGS.map(s=>s.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}st.order=a;go(-st.pos)};
+$("reset").onclick=()=>$("resetDlg").classList.remove("hide");$("resetNo").onclick=()=>$("resetDlg").classList.add("hide");
+$("resetYes").onclick=()=>{st.played=[];st.teams.forEach(t=>t.s=0);$("resetDlg").classList.add("hide");drawTeams();go(-st.pos)};
+
+/* setup */
+const drawList=()=>{$("list").innerHTML=SONGS.map(s=>{const c=st.clips[s.id]||{};return`<div class="song"><b>${s.id+1}. ${esc(s.song)}</b> <span class="small">${esc(s.film)} · ${s.lang}</span><div class="chips">${OPTS[s.id].map((o,n)=>`<button class="chip" data-use="${s.id}" data-n="${n}" aria-pressed="${vid(c.link)===o[1]}">${esc(o[0])}</button>`).join("")}</div><div class="f"><input type="text" placeholder="Or paste a YouTube link" data-k="link" data-i="${s.id}" value="${esc(c.link||"")}"><input type="text" placeholder="2:05" data-k="start" data-i="${s.id}" value="${esc(c.start||"")}"></div><div class="small" data-st="${s.id}">${ready(s.id)?"✓ Ready":"Needs a version and a time"}</div></div>`}).join("")};
+$("list").addEventListener("click",e=>{const u=e.target.closest("[data-use]");if(!u)return;const i=+u.dataset.use;st.clips[i]={link:"https://www.youtube.com/watch?v="+OPTS[i][+u.dataset.n][1],start:(st.clips[i]||{}).start||""};save();drawList()});
+$("list").addEventListener("input",e=>{const i=e.target.dataset.i;if(i==null)return;st.clips[i]=st.clips[i]||{};st.clips[i][e.target.dataset.k]=e.target.value.trim();save();const d=document.querySelector(`[data-st="${i}"]`);if(d)d.textContent=ready(+i)?"✓ Ready":"Needs a version and a time"});
+$("load").onclick=()=>{try{const o=JSON.parse($("bk").value);if(!o.clips)throw 0;const c={};for(const k in o.clips){if(SONGS[+k])c[+k]={link:String(o.clips[k].link||"").slice(0,200),start:String(o.clips[k].start||"").slice(0,8)}}st.clips=Object.assign(st.clips,c);save();drawList();drawPlay();$("bkMsg").textContent="Restored "+Object.keys(c).length+" songs."}catch(e){$("bkMsg").textContent="That text isn't a valid backup."}};
+$("copy").onclick=async()=>{const t=JSON.stringify({clips:st.clips});$("bk").value=t;try{await navigator.clipboard.writeText(t);$("bkMsg").textContent="Copied."}catch(e){$("bkMsg").textContent="Select the text and copy it."}};
+const show=p=>{$("play").classList.toggle("hide",p!=="play");$("setup").classList.toggle("hide",p!=="setup");$("tPlay").setAttribute("aria-pressed",p==="play");$("tSetup").setAttribute("aria-pressed",p==="setup");drawPlay()};
+$("tPlay").onclick=()=>show("play");$("tSetup").onclick=()=>show("setup");
+drawTeams();drawList();drawPlay();
+}
+</script>
+</body>
+</html>
