@@ -120,15 +120,15 @@ const SONGS=[
 ["Venmathi Venmathiye", "Minnale", "Tamil", "Harris Jayaraj"],
 ["Mun Paniya", "Nandha", "Tamil", "Yuvan Shankar Raja"],
 ["Kaatre En Vaasal", "Rhythm", "Tamil", "A. R. Rahman"],
-["Kaathalae Kaathalae", "96", "Tamil", "Govind Vasantha"],
-["Adiga Adiga", "Ninnu Kori", "Telugu", "Gopi Sundar"],
+["Marali Manasaagide", "Gentleman", "Kannada", "B. Ajaneesh Loknath"],
+["Kavithe Kavithe", "Gaalipata", "Kannada", "V. Harikrishna"],
 ["Egire Mabbulalona", "Happy", "Telugu", "Yuvan Shankar Raja"],
-["Neeli Neeli Aakasam", "30 Rojullo Preminchadam Ela", "Telugu", "Anup Rubens"],
+["Pal Pal Har Pal", "Lage Raho Munna Bhai", "Hindi", "Shantanu Moitra"],
 ["Ee Petaku Nene Mestri", "Muta Mestri", "Telugu", "Raj–Koti"],
 ["Radhe Govinda", "Indra", "Telugu", "Mani Sharma"],
 ["Kaho Na Kaho", "Murder", "Hindi", "Anu Malik"],
 ["Aashiq Banaya Aapne", "Aashiq Banaya Aapne", "Hindi", "Himesh Reshammiya"],
-["Tera Suroor", "Aap Kaa Surroor", "Hindi", "Himesh Reshammiya"],
+["Kesariya", "Brahmastra", "Hindi", "Pritam"],
 ["Suraj Hua Maddham", "Kabhi Khushi Kabhie Gham", "Hindi", "Sandesh Shandilya"],
 ["Main Yahaan Hoon", "Veer-Zaara", "Hindi", "Madan Mohan"]
 ].map((s,i)=>({id:i,song:s[0],film:s[1],lang:s[2],comp:s[3]}));
@@ -172,15 +172,15 @@ const OPTS=[
 [["Unplugged · Saregama", "0taKM8JHn3M"], ["Live unplugged · Hearts of Harris", "4-WtOVRN3CM"]],
 [["Sung cover · Saumi", "9S8j-aqxyCU"], ["Original", "x300N5SoD8g"]],
 [["Live · Nakul Abhyankar & Ramya Bhat", "FUsCrCdbvnw"], ["Unplugged · Noel Toms", "-8UV_ouO1Do"]],
-[["Live · Chinmayi & Govind Vasantha", "HXmllfLfwjM"], ["Live · Govind Vasantha & Thaikkudam Bridge", "qldmRVrPfiA"]],
-[["Unplugged · Jaskaran Singh", "lUzo3EJ5hK0"], ["Live · Sid Sriram", "Gxy52YqF7VA"]],
+[["Stage · Sanjith Hegde, audio launch", "qGyCDIYrhvc"], ["Original · Sanjith Hegde", "dGV958tWg1A"]],
+[["Live · Vijay Prakash, Ganesh Utsava", "btiN5gu3b1M"], ["Live · Vijay Prakash, Mysuru", "5LijSCDuJO8"]],
 [["Original", "riUBONxLABg"]],
-[["Live · Sid Sriram & Sunitha", "0c7vgfbw4NE"]],
+[["Live · Shreya Ghoshal, Powai", "9LXe7XIVvIw"], ["Live cover · Westin Kolkata", "H8wMIpFuh04"]],
 [["Stage · S. P. Charan", "pcKS3LFcGAE"], ["Stage · Mano", "812my0XJwWY"]],
 [["Original", "mse1pnNsu2U"]],
 [["Unplugged · Vicky Singh", "2KObWA_oKtA"], ["Live · Asteria Cafe", "x9aFugHXIcw"]],
 [["Live · Himesh Reshammiya", "uZguRaBeXQ8"], ["Stage performance", "dpFAr2CuiZM"]],
-[["Unplugged · Himesh Reshammiya", "4N84crIpGbk"], ["Live · Himesh, Prayagraj", "r8qzeAFxc90"]],
+[["Live · Arijit Singh, Sydney", "C9WUBDlZCL8"], ["Live · Arijit Singh, Mumbai", "d6W13B7yaj4"]],
 [["Live · Sonu Nigam, Kolkata", "XKUvCcSDLBU"], ["Unplugged · Rahul Jain", "fba0psbDRYI"]],
 [["Live · Udit Narayan", "s-x8zRlXXSs"], ["Unplugged · Digbijoy Acharjee", "pqI64KvYBW4"]]
 ];
@@ -190,11 +190,12 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const vid=u=>{const m=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:null};
 const secs=t=>{t=String(t||"").trim();if(!t)return null;if(/^\d+$/.test(t))return +t;const m=t.match(/^(\d+):(\d{1,2})$/);return m?(+m[1])*60+(+m[2]):null};
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
-const fresh=()=>({hv:2,clips:{17:{link:"https://www.youtube.com/watch?v=MlsxeGyf2v4",start:""}},teams:[{n:"Team A",s:0},{n:"Team B",s:0}],played:[],order:SONGS.map(s=>s.id),pos:0});
+const fresh=()=>({hv:4,clips:{17:{link:"https://www.youtube.com/watch?v=MlsxeGyf2v4",start:""}},teams:[{n:"Team A",s:0},{n:"Team B",s:0}],played:[],order:SONGS.map(s=>s.id),pos:0});
 let st=fresh(),oldHv=1;try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);oldHv=Number(o.hv)||0;st=Object.assign(fresh(),o)}}catch(e){}
 {const ord=[...new Set((st.order||[]).map(Number).filter(n=>SONGS[n]))];SONGS.forEach(x=>{if(!ord.includes(x.id))ord.push(x.id)});st.order=ord;if(st.pos>=ord.length)st.pos=0}
-if(oldHv>=1&&oldHv<2){[31,32,36,37,38,41,43,44,45,46,47,48,49].forEach(k=>delete st.clips[k]);st.played=st.played.filter(n=>![31,32,36,37,38,41,43,44,45,46,47,48,49].includes(n));st.hv=2;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-if(oldHv<1){delete st.clips[6];st.played=st.played.filter(n=>n!==6);st.hv=2;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+if(oldHv>=1&&oldHv<2){[31,32,36,37,38,41,43,44,45,46,47,48,49].forEach(k=>delete st.clips[k]);st.played=st.played.filter(n=>![31,32,36,37,38,41,43,44,45,46,47,48,49].includes(n));st.hv=4;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+if(oldHv>=1&&oldHv<4){[39,40,42,47].forEach(k=>delete st.clips[k]);st.played=st.played.filter(n=>![39,40,42,47].includes(n));st.hv=4;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+if(oldHv<1){delete st.clips[6];st.played=st.played.filter(n=>n!==6);st.hv=4;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const ready=id=>{const c=st.clips[id]||{};return vid(c.link)&&secs(c.start)!=null};
 
