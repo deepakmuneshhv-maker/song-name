@@ -52,16 +52,16 @@ input[type=text],textarea{width:100%;min-height:44px;border:2px solid var(--line
 <div class="card">
 <div class="small" id="pNum"></div>
 <h2 id="pTitle" style="font-size:44px">Song 1</h2>
-<div><span class="small" id="pLang"></span> <span class="badge" id="pBadge"></span></div>
+<div><span class="badge" id="pBadge"></span></div>
 <button class="play" id="pPlay">▶ Play 10 seconds</button>
 <div class="grid2"><button class="pill pause" id="pause" disabled>❚❚ Pause</button><button class="pill" id="cont" disabled>Continue 10 s</button></div>
 <div class="timer" id="timer"></div>
 <p class="note" id="pNote"></p>
-<div class="vidbox"><div id="yt"></div></div>
 <div class="grid2"><button class="pill" id="rev">Reveal answer</button><button class="pill" id="done">Mark as played</button></div>
 <div class="ans hide" id="ans"></div>
 <div class="grid2"><button class="pill" id="prev">Previous</button><button class="pill" id="next">Next unplayed</button></div>
 <div class="grid2"><button class="pill" id="shuf">Shuffle order</button><button class="pill" id="reset">New game</button></div>
+<div class="vidbox" style="margin-top:18px"><div id="yt"></div></div>
 <div class="hide" id="resetDlg" style="margin-top:8px"><p style="margin:0 0 6px">Clear scores and played marks? Set-ups stay.</p><div class="row"><button class="pill" id="resetYes">Yes</button><button class="pill" id="resetNo">Cancel</button></div></div>
 </div>
 </section>
@@ -179,7 +179,7 @@ let shown=false;
 const cur=()=>SONGS[st.order[st.pos]];
 const isPlayed=id=>st.played.includes(id);
 function drawPlay(){const s=cur(),ok=ready(s.id),start=secs((st.clips[s.id]||{}).start);
- $("pNum").textContent=`Song ${st.pos+1} of ${SONGS.length} · ${st.played.length} played`;$("pTitle").textContent=`Song ${st.pos+1}`;$("pLang").textContent=s.lang;
+ $("pNum").textContent=`Song ${st.pos+1} of ${SONGS.length} · ${st.played.length} played`;$("pTitle").textContent=`Song ${st.pos+1}`;
  const b=$("pBadge");b.textContent=isPlayed(s.id)?"Played":"Not played";b.className="badge"+(isPlayed(s.id)?" done":"");
  $("pPlay").disabled=!ok||!ytReady;$("pause").disabled=!tick;$("cont").disabled=!ok||!ytReady||offset===0||!!tick;
  $("cont").textContent=offset?`Continue from ${fmt(start+offset)}`:"Continue 10 s";
